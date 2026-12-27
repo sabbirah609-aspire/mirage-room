@@ -1,0 +1,25 @@
+services:
+  mirage:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080" # loopback only. Do not remove the 127.0.0.1 prefix.
+    environment:
+      MIRAGE_LLM_URL: "${MIRAGE_LLM_URL:-}"
+    volumes:
+      - mirage-data:/app/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+
+  ollama: # optional: docker compose --profile llm up
+    image: ollama/ollama:latest
+    profiles: [llm]
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  mirage-data:
+  ollama-models:
